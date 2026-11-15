@@ -1,30 +1,31 @@
+import { messages, type Locale } from "@/lib/i18n";
 import Link from "next/link";
 import { SectionLabel } from "@/components/section-label";
 
-const modules = [
-  { index: "01", title: "Pedidos & Operação", tag: "Operação", problem: "Organize os pedidos e acompanhe o fluxo de preparo e entrega." },
-  { index: "02", title: "Estoque & Compras", tag: "Insumos e compras", problem: "Controle de insumos e planejamento de compras." },
-  { index: "03", title: "Análise & Decisão", tag: "Dados e decisão", problem: "Uma visão dos dados para apoiar as próximas decisões." },
-];
-
-export function Modules() {
+export function Modules({ locale }: { locale: Locale }) {
+  const t = messages[locale];
+  const modules = [
+    { index: "01", title: t.orders, tag: t.operations, problem: t.ordersCopy },
+    { index: "02", title: t.inventory, tag: t.supplies, problem: t.inventoryCopy },
+    { index: "03", title: t.analytics, tag: t.decisions, problem: t.analyticsCopy },
+  ];
   return (
     <section id="modulos" className="relative border-t border-line">
       <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7" data-reveal>
-            <SectionLabel index="01">Os módulos</SectionLabel>
+            <SectionLabel index="01">{t.moduleLabel}</SectionLabel>
             <h2 className="section-title mt-7 text-fg">
-              Uma plataforma.
+              {t.moduleTitle}
               <br />
-              Módulos que
+              {t.moduleTitleMiddle}
               <br />
-              <span className="text-muted">acompanham você.</span>
+              <span className="text-muted">{t.moduleTitleLast}</span>
             </h2>
           </div>
           <div className="lg:col-span-5 lg:pb-2" data-reveal>
             <p className="max-w-[38ch] text-[15.5px] leading-[1.7] text-muted">
-              Pedidos, estoque e decisões conectados. Escolha os módulos que fazem sentido para a sua operação.
+              {t.moduleIntro}
             </p>
           </div>
         </div>
@@ -72,11 +73,11 @@ export function Modules() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
-          <Link
+          <Link prefetch={false}
             href="#montar"
             className="group inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-copper-soft"
           >
-            Ver como combinar
+            {t.combine}
             <svg viewBox="0 0 16 16" className="size-3.5 transition-transform group-hover:translate-y-0.5" fill="none" aria-hidden="true">
               <path d="M8 2v11M3.5 9 8 13.5 12.5 9" stroke="currentColor" strokeWidth="1.3" />
             </svg>

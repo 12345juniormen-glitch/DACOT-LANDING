@@ -1,28 +1,30 @@
+import { messages, type Locale } from "@/lib/i18n";
 import { SocialContactLink } from "@/components/social-contact-link";
 import { SectionLabel } from "@/components/section-label";
 
-export function FinalCta() {
+export function FinalCta({ locale }: { locale: Locale }) {
+  const t = messages[locale];
   return (
     <section id="contato" className="relative overflow-hidden border-t border-line bg-ink-soft">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_20%_30%,rgba(185,124,79,0.12),transparent_70%)]" />
       <div className="relative mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
         <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="lg:col-span-7 lg:pr-10" data-reveal>
-            <SectionLabel index="04">Próximo passo</SectionLabel>
+            <SectionLabel index="04">{t.nextStep}</SectionLabel>
             <h2 className="mt-8 font-display text-[clamp(2.4rem,5.2vw,4.6rem)] font-medium leading-[0.98] tracking-[-0.045em] text-fg">
-              Conheça o<br /><span className="text-copper-soft">DACOT</span>
+              {t.getToKnow}<br /><span className="text-copper-soft">DACOT</span>
             </h2>
             <p className="mt-8 max-w-[44ch] text-[15.5px] leading-[1.7] text-muted md:text-[16.5px]">
-              Fale com a gente pelo WhatsApp e veja como o DACOT Pedidos pode funcionar no seu restaurante.
+              {t.finalCopy}
             </p>
           </div>
           <div id="solicitar-demo" className="scroll-mt-28 lg:col-span-5" data-reveal>
             <div className="w-full max-w-[320px] border-t border-line lg:ml-auto">
-              <SocialContactLink channel="whatsapp" className="group flex min-h-20 w-full items-center gap-5 border-b border-line py-5 text-left text-fg transition-colors hover:border-copper/50 hover:text-copper-soft">
+              <SocialContactLink locale={locale} channel="whatsapp" className="group flex min-h-20 w-full items-center gap-5 border-b border-line py-5 text-left text-fg transition-colors hover:border-copper/50 hover:text-copper-soft">
                 <WhatsAppIcon /><span className="text-[14px] tracking-[-0.01em]">WhatsApp</span><ContactArrow />
               </SocialContactLink>
-              <SocialContactLink channel="instagram"
-                aria-label="Entrar em contato com a DACOT pelo Instagram"
+              <SocialContactLink locale={locale} channel="instagram"
+                aria-label={t.instagramLabel}
                 className="group flex min-h-20 w-full items-center gap-5 border-b border-line py-5 text-fg transition-colors hover:border-copper/50 hover:text-copper-soft">
                 <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-copper" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="5" />

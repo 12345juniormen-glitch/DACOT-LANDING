@@ -1,6 +1,9 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
+import { languageTag, messages } from "@/lib/i18n";
+import { getRouteLocale, type LanguageParams } from "@/lib/i18n/route";
+import { BrowserLocale } from "@/components/language-selector";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -20,38 +23,19 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
-export const metadata: Metadata = {
-  title: "DACOT — Plataforma de otimização para restaurantes",
-  description:
-    "Pedidos, estoque e decisão em módulos independentes. O seu restaurante contrata só o que precisa e opera com clareza.",
-  keywords: [
-    "gestão de restaurantes",
-    "estoque para restaurantes",
-    "PDV modular",
-    "operação de restaurante",
-    "CMV",
-    "DACOT",
-  ],
-  openGraph: {
-    title: "DACOT — Plataforma de otimização para restaurantes",
-    description:
-      "Escolha só o que o seu restaurante precisa. Módulos de operação, estoque e decisão que funcionam sozinhos — e melhor juntos.",
-    locale: "pt_BR",
-    type: "website",
-  },
-};
-
 export const viewport: Viewport = {
   themeColor: "#0a0908",
   colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+  params,
+}: Readonly<{ children: React.ReactNode; params: LanguageParams }>) {
+  const { locale, detect } = await getRouteLocale(params);
   return (
     <html
-      lang="pt-BR"
+      lang={languageTag[locale]}
       className={`${archivo.variable} ${instrument.variable} ${jetbrains.variable}`}
     >
       <body className="bg-ink text-fg antialiased">
@@ -59,8 +43,9 @@ export default function RootLayout({
           href="#conteudo"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink"
         >
-          Ir para o conteúdo
+          {messages[locale].skip}
         </a>
+        <BrowserLocale locale={locale} detect={detect} />
         {children}
       </body>
     </html>

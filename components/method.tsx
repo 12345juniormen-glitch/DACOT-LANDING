@@ -1,23 +1,24 @@
+import { messages, type Locale } from "@/lib/i18n";
 import { SectionLabel } from "@/components/section-label";
 
-const steps = [
-  { index: "01", title: "Dados", copy: "Registre a operação." },
-  { index: "02", title: "Problema", copy: "Entenda o que precisa de atenção." },
-  { index: "03", title: "Decisão", copy: "Defina o próximo passo." },
-  { index: "04", title: "Resultado", copy: "Acompanhe o efeito." },
-];
-
-export function Method() {
+export function Method({ locale }: { locale: Locale }) {
+  const t = messages[locale];
+  const steps = [
+    { index: "01", title: t.data, copy: t.dataCopy },
+    { index: "02", title: t.problem, copy: t.problemCopy },
+    { index: "03", title: t.decision, copy: t.decisionCopy },
+    { index: "04", title: t.outcome, copy: t.outcomeCopy },
+  ];
   return (
     <section id="como-funciona" className="relative overflow-hidden bg-ink">
       <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7" data-reveal>
-            <SectionLabel index="02">Como funciona</SectionLabel>
+            <SectionLabel index="02">{t.how}</SectionLabel>
             <h2 className="section-title mt-7 text-fg">
-              Do dado à decisão.
+              {t.methodTitle}
               <br />
-              Com clareza.
+              {t.methodLast}
             </h2>
           </div>
         </div>

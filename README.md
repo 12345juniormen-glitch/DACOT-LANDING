@@ -16,9 +16,9 @@ que materializa a proposta comercial: **cada restaurante contrata só o que prec
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build
-npm start
+npm run build    # exporta para out/
 npm test         # verifica a montagem do e-mail de demo
+node scripts/check-i18n.mts # verifica idiomas e SEO após o build
 ```
 
 ## Onde mexer
@@ -26,11 +26,16 @@ npm test         # verifica a montagem do e-mail de demo
 | Objetivo | Arquivo |
 |---|---|
 | Cores, tipografia, texturas, motion | `app/globals.css` |
-| Copy de cada seção | componentes em `components/` |
+| Textos PT-BR e EN-US | `lib/i18n/pt.ts`, `lib/i18n/en.ts` |
 | Módulos exibidos no configurador | `components/configurator.tsx` |
 | E-mail/destino do formulário | `lib/contact-mailto.ts` |
 | Navegação e CTA | `components/site-header.tsx` |
-| Metadados e SEO | `app/layout.tsx`, `app/page.tsx` |
+| Rotas localizadas e SEO | `app/[[...language]]/` |
+
+O Static Site da Render publica `out/` com `npm ci && npm run build`.
+`/pt/` e `/en/` têm HTML e metadados próprios. Na raiz, a escolha salva pelo
+seletor tem prioridade sobre o idioma preferido do navegador. Acessos a uma URL
+localizada abrem a versão indicada no endereço.
 
 ## Formulário de demo
 

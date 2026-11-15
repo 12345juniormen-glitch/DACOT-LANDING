@@ -1,71 +1,62 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { messages, type Locale } from "@/lib/i18n";
+import { useState } from "react";
 import { SectionLabel } from "@/components/section-label";
 import { cn } from "@/lib/utils";
 
 import type { ModuleId } from "@/lib/contact-mailto";
 import { ContactTrigger, ContactArrow } from "@/components/contact-modal";
 
-const modules: {
-  id: ModuleId;
-  index: string;
-  name: string;
-  short: string;
-  covers: string;
-}[] = [
-  {
-    id: "pedidos",
-    index: "01",
-    name: "Pedidos & Operação",
-    short: "Pedidos, preparo e entrega em um fluxo claro.",
-    covers: "Operação",
-  },
-  {
-    id: "estoque",
-    index: "02",
-    name: "Estoque & Compras",
-    short: "Controle de insumos e planejamento de compras.",
-    covers: "Custo",
-  },
-  {
-    id: "analise",
-    index: "03",
-    name: "Análise & Decisão",
-    short: "Dados para orientar as decisões da operação.",
-    covers: "Decisão",
-  },
-];
+export function Configurator({ locale }: { locale: Locale }) {
+  const t = messages[locale];
+  const modules: {
+    id: ModuleId;
+    index: string;
+    name: string;
+    short: string;
+  }[] = [
+    {
+      id: "pedidos",
+      index: "01",
+      name: t.orders,
+      short: t.ordersShort,
+    },
+    {
+      id: "estoque",
+      index: "02",
+      name: t.inventory,
+      short: t.inventoryCopy,
+    },
+    {
+      id: "analise",
+      index: "03",
+      name: t.analytics,
+      short: t.analyticsShort,
+    },
+  ];
 
-const messages: Record<string, string> = {
-  none: "Selecione os módulos que fazem sentido para a sua operação.",
-  pedidos: "Sua configuração reúne pedidos, preparo e entrega.",
-  estoque: "Sua configuração prioriza insumos e compras.",
-  analise: "Sua configuração prioriza a leitura dos dados e as decisões.",
-  "pedidos,estoque": "Sua configuração conecta a operação ao controle de insumos e compras.",
-  "pedidos,analise": "Sua configuração conecta os pedidos à análise da operação.",
-  "estoque,analise": "Sua configuração reúne controle de insumos e análise para decidir.",
-  "pedidos,estoque,analise": "Sua configuração reúne operação, estoque e decisão em uma plataforma modular.",
-};
-
-export function Configurator() {
+  const summaries: Record<string, string> = {
+    none: t.chooseModules,
+    pedidos: t.configOrders,
+    estoque: t.configInventory,
+    analise: t.configAnalytics,
+    "pedidos,estoque": t.configOrdersInventory,
+    "pedidos,analise": t.configOrdersAnalytics,
+    "estoque,analise": t.configInventoryAnalytics,
+    "pedidos,estoque,analise": t.configAll,
+  };
   const [selected, setSelected] = useState<Record<ModuleId, boolean>>({
     pedidos: true,
     estoque: false,
     analise: false,
   });
 
-  const activeIds = useMemo(
-    () =>
-      modules
-        .filter((module) => selected[module.id])
-        .map((module) => module.id),
-    [selected],
-  );
+  const activeIds = modules.filter((module) => selected[module.id]).map((module) => module.id);
 
   const count = activeIds.length;
   const message =
-    count === 0 ? messages.none : messages[activeIds.join(",")] ?? messages.none;
+    count === 0 ? summaries.none : summaries[activeIds.join(",")] ?? summaries.none;
   const coverage = Math.round((count / modules.length) * 100);
 
   const toggle = (id: ModuleId) => {
@@ -85,27 +76,27 @@ export function Configurator() {
       <div className="relative mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-32">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7" data-reveal>
-            <SectionLabel index="03">Configuração</SectionLabel>
+            <SectionLabel index="03">{t.configLabel}</SectionLabel>
             <h2 className="section-title mt-7 text-fg">
-              Monte a DACOT
+              {t.configTitle}
               <br />
-              do tamanho da sua
+              {t.configMiddle}
               <br />
-              <span className="text-muted">operação.</span>
+              <span className="text-muted">{t.configLast}</span>
             </h2>
           </div>
           <div className="lg:col-span-5 lg:pb-2" data-reveal>
             <p className="max-w-[38ch] text-[15.5px] leading-[1.7] text-muted">
-              Escolha os módulos que fazem sentido para a sua operação e combine conforme a sua necessidade.
+              {t.configIntro}
             </p>
           </div>
         </div>
 
         <div className="mt-14 grid gap-8 md:mt-20 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7" data-reveal>
-            <p className="eyebrow mb-4">Selecione os módulos</p>
+            <p className="eyebrow mb-4">{t.selectModules}</p>
 
-            <div className="flex flex-col gap-3" role="group" aria-label="Módulos DACOT">
+            <div className="flex flex-col gap-3" role="group" aria-label={t.dacotModules}>
               {modules.map((module) => {
                 const isActive = selected[module.id];
                 return (
@@ -153,7 +144,7 @@ export function Configurator() {
                     <span className="flex-1">
                       <span className="flex items-baseline justify-between gap-4">
                         <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
-                          Módulo {module.index}
+                          {t.module} {module.index}
                         </span>
                         <span
                           className={cn(
@@ -161,7 +152,7 @@ export function Configurator() {
                             isActive ? "text-copper" : "text-faint/70",
                           )}
                         >
-                          {isActive ? "Incluído" : "Incluir"}
+                          {isActive ? t.included : t.include}
                         </span>
                       </span>
 
@@ -187,7 +178,7 @@ export function Configurator() {
 
                 <div className="flex items-center justify-between border-b border-line px-5 py-4">
                   <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
-                    Sua configuração
+                    {t.yourConfig}
                   </span>
                   <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-copper">
                     {String(count).padStart(2, "0")} / 03
@@ -236,7 +227,7 @@ export function Configurator() {
                   <div className="mt-6">
                     <div className="flex items-baseline justify-between">
                       <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
-                        Módulos selecionados
+                        {t.selectedModules}
                       </span>
                       <span className="font-mono text-[10px] text-fg/80">
                         {coverage}%
@@ -265,10 +256,10 @@ export function Configurator() {
 
                 <div className="border-t border-line px-5 py-5">
                   <ContactTrigger primary interest={activeIds.length === 1 && activeIds[0] !== "analise" ? activeIds[0] : "dacot"} className="w-full !text-[10.5px]">
-                    Levar essa configuração<ContactArrow />
+                    {t.useConfig}<ContactArrow />
                   </ContactTrigger>
                   <p className="mt-3 text-center font-mono text-[8.5px] uppercase tracking-[0.12em] text-faint/80">
-                    Você fala com quem implanta · sem compromisso
+                    {t.configFoot}
                   </p>
                 </div>
               </div>

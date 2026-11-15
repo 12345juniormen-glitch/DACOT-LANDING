@@ -1,17 +1,22 @@
 "use client";
 
+import { messages, type Locale } from "@/lib/i18n";
+
 import { useEffect, useRef, useState } from "react";
 import { CursorDrivenParticleTypography } from "@/components/cursor-driven-particle-typography";
 import { initialVisualImages, waitForImage } from "@/lib/critical-images";
 
 type Phase = "loading" | "explode" | "reveal" | "done";
+let entryComplete = false;
 
-export function LandingPreloader({ children }: { children: React.ReactNode }) {
-  const [phase, setPhase] = useState<Phase>("loading");
+export function LandingPreloader({ children, locale }: { children: React.ReactNode; locale: Locale }) {
+  const t = messages[locale];
+  const [phase, setPhase] = useState<Phase>(() => entryComplete ? "done" : "loading");
   const content = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!overlay.current) return;
     const started = performance.now();
     const controller = new AbortController();
     let disposed = false, released = false, minimumDone = false, imagesDone = false;
@@ -46,7 +51,7 @@ export function LandingPreloader({ children }: { children: React.ReactNode }) {
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       setPhase("explode");
       later(() => setPhase("reveal"), reduced ? 0 : 380);
-      later(() => { restore(); setPhase("done"); }, reduced ? 220 : 620);
+      later(() => { restore(); entryComplete = true; setPhase("done"); }, reduced ? 220 : 620);
     };
     later(() => { minimumDone = true; release(); }, 800);
     later(() => {
@@ -79,7 +84,7 @@ export function LandingPreloader({ children }: { children: React.ReactNode }) {
   const revealed = phase === "reveal" || phase === "done";
   return <>
     <div ref={content} className="dacot-entry-content" data-revealed={revealed} aria-busy={!revealed}>{children}</div>
-    {phase !== "done" && <div ref={overlay} className="dacot-preloader" data-phase={phase} role="status" aria-label="Carregando DACOT">
+    {phase !== "done" && <div ref={overlay} className="dacot-preloader" data-phase={phase} role="status" aria-label={t.loading}>
       <CursorDrivenParticleTypography explode={phase !== "loading"} />
     </div>}
     <noscript><style>{".dacot-preloader{display:none!important}.dacot-entry-content{visibility:visible!important}"}</style></noscript>

@@ -1,5 +1,7 @@
 "use client";
 
+import { messages, type Locale } from "@/lib/i18n";
+
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,8 @@ export function ContactTrigger({ children, className, primary = false, interest,
   return <button {...props} type="button" data-contact-trigger aria-haspopup="dialog" onClick={() => { onClick?.(); open(interest); }} className={cn(primary && "contact-primary", className)}>{children}</button>;
 }
 
-export function ContactProvider({ children }: { children: React.ReactNode }) {
+export function ContactProvider({ children, locale }: { children: React.ReactNode; locale: Locale }) {
+  const t = messages[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -59,8 +62,8 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const labels = { pedidos: "Pedidos & Operação", estoque: "Estoque & Compras", dacot: "Conhecer a DACOT" };
-    const text = ["Olá! Quero conhecer a DACOT.", `Nome: ${data.get("nome")}`, `Restaurante/empresa: ${data.get("empresa")}`, `WhatsApp: ${data.get("whatsapp")}`, `Cidade: ${data.get("cidade")}`, `Interesse: ${labels[interest]}`].join("\n");
+    const labels = { pedidos: t.orders, estoque: t.inventory, dacot: t.learn };
+    const text = [t.greeting, `${t.name}: ${data.get("nome")}`, `${t.business}: ${data.get("empresa")}`, `WhatsApp: ${data.get("whatsapp")}`, `${t.city}: ${data.get("cidade")}`, `${t.interest}: ${labels[interest]}`].join("\n");
     if (phone && phone.length >= 10 && phone.length <= 15) {
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
       return;
@@ -87,38 +90,38 @@ export function ContactProvider({ children }: { children: React.ReactNode }) {
       onCancel={(event) => { event.preventDefault(); close(); }}
       onClick={(event) => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close(); } }}>
       <div className="relative p-6 sm:p-9">
-        <button type="button" onClick={close} aria-label="Fechar contato" className="absolute right-4 top-4 flex size-10 items-center justify-center border border-[#26241F] text-[#EEE9E1] transition-colors hover:text-[#DA9358]">
+        <button type="button" onClick={close} aria-label={t.closeContact} className="absolute right-4 top-4 flex size-10 items-center justify-center border border-[#26241F] text-[#EEE9E1] transition-colors hover:text-[#DA9358]">
           <svg viewBox="0 0 20 20" className="size-4" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.3" /></svg>
         </button>
-        <p className="mb-5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#C37B45]">Contato · DACOT</p>
-        <h2 id="contact-title" className="pr-8 font-display text-[clamp(1.8rem,5vw,2.4rem)] font-semibold leading-tight tracking-[-0.035em]">Conheça a DACOT</h2>
-        <p id="contact-description" className="mt-3 max-w-[40ch] text-[14px] leading-relaxed text-[#a1968a]">Conte um pouco sobre o seu negócio e fale diretamente com a gente.</p>
+        <p className="mb-5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#C37B45]">{t.contactEyebrow}</p>
+        <h2 id="contact-title" className="pr-8 font-display text-[clamp(1.8rem,5vw,2.4rem)] font-semibold leading-tight tracking-[-0.035em]">{t.contactTitle}</h2>
+        <p id="contact-description" className="mt-3 max-w-[40ch] text-[14px] leading-relaxed text-[#a1968a]">{t.contactCopy}</p>
         <form ref={form} onSubmit={submit} className="mt-7 grid gap-5" onChange={() => setMessage("")}>
-          <ContactField name="nome" label="Nome" autoComplete="name" />
-          <ContactField name="empresa" label="Restaurante/empresa" autoComplete="organization" />
+          <ContactField requiredMessage={t.required} name="nome" label={t.name} autoComplete="name" />
+          <ContactField requiredMessage={t.required} name="empresa" label={t.business} autoComplete="organization" />
           <div className="grid gap-5 sm:grid-cols-2">
-            <ContactField name="whatsapp" label="WhatsApp" type="tel" autoComplete="tel" />
-            <ContactField name="cidade" label="Cidade" autoComplete="address-level2" />
+            <ContactField requiredMessage={t.required} name="whatsapp" label="WhatsApp" type="tel" autoComplete="tel" />
+            <ContactField requiredMessage={t.required} name="cidade" label={t.city} autoComplete="address-level2" />
           </div>
           <label className="grid gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#a1968a]">
-            Interesse <span className="sr-only">opcional</span>
+            {t.interest} <span className="sr-only">{t.optional}</span>
             <select name="interesse" value={interest} onChange={(event) => setInterest(event.target.value as Interest)} className="contact-input font-sans normal-case tracking-normal">
-              <option value="dacot">Conhecer a DACOT</option><option value="pedidos">Pedidos & Operação</option><option value="estoque">Estoque & Compras</option>
+              <option value="dacot">{t.learn}</option><option value="pedidos">{t.orders}</option><option value="estoque">{t.inventory}</option>
             </select>
           </label>
-          <button type="submit" className="contact-primary mt-1 w-full">Falar com a DACOT<ContactArrow /></button>
-          <p className="text-[12px] leading-relaxed text-[#a1968a]">{phone ? "Abriremos o WhatsApp com sua mensagem. Você decide se envia." : "Vamos preparar sua mensagem para você enviar pelo Instagram. Nenhum dado é enviado automaticamente."}</p>
+          <button type="submit" className="contact-primary mt-1 w-full">{t.send}<ContactArrow /></button>
+          <p className="text-[12px] leading-relaxed text-[#a1968a]">{phone ? t.waHelp : t.igHelp}</p>
         </form>
         {message && <div className="mt-5 border-t border-[#26241F] pt-5" role="status">
-          <p className="text-[13px] leading-relaxed">{copied ? "Mensagem copiada. Abra o Instagram e cole na conversa com @dacot.odn." : "Copie a mensagem abaixo e envie na conversa com @dacot.odn."}</p>
-          {!copied && <textarea aria-label="Mensagem para copiar" readOnly value={message} onFocus={(event) => event.target.select()} className="contact-input mt-3 h-40 w-full" />}
-          <a href="https://www.instagram.com/dacot.odn/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-3 border-b border-[#C37B45] text-sm text-[#DA9358]">Abrir Instagram da DACOT <span aria-hidden="true">↗</span></a>
+          <p className="text-[13px] leading-relaxed">{copied ? t.copied : t.copyMessage}</p>
+          {!copied && <textarea aria-label={t.messageLabel} readOnly value={message} onFocus={(event) => event.target.select()} className="contact-input mt-3 h-40 w-full" />}
+          <a href="https://www.instagram.com/dacot.odn/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-3 border-b border-[#C37B45] text-sm text-[#DA9358]">{t.openInstagram} <span aria-hidden="true">↗</span></a>
         </div>}
       </div>
     </dialog>
   </ContactContext.Provider>;
 }
 
-function ContactField({ label, name, type = "text", autoComplete }: { label: string; name: string; type?: string; autoComplete: string }) {
-  return <label className="grid gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#a1968a]">{label}<input name={name} type={type} autoComplete={autoComplete} required maxLength={120} className="contact-input font-sans normal-case tracking-normal" /></label>;
+function ContactField({ label, name, type = "text", autoComplete, requiredMessage }: { label: string; name: string; type?: string; autoComplete: string; requiredMessage: string }) {
+  return <label className="grid gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#a1968a]">{label}<input name={name} type={type} autoComplete={autoComplete} required onInvalid={(event) => { if (event.currentTarget.validity.valueMissing) event.currentTarget.setCustomValidity(requiredMessage); }} onInput={(event) => event.currentTarget.setCustomValidity("")} maxLength={120} className="contact-input font-sans normal-case tracking-normal" /></label>;
 }

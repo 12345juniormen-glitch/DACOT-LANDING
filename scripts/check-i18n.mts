@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { preferredLocale } from "../lib/i18n/locale.ts";
+
+assert.equal(preferredLocale(["pt-BR", "en-US"], null), "pt");
+assert.equal(preferredLocale(["pt-PT"], null), "pt");
+assert.equal(preferredLocale(["en-GB", "pt-BR"], null), "en");
+assert.equal(preferredLocale(["es-AR", "pt-BR"], null), "en");
+assert.equal(preferredLocale([], "invalid"), "en");
+assert.equal(preferredLocale(["pt-BR"], "en"), "en");
+assert.equal(preferredLocale(["en-US"], "pt"), "pt");
+
+for (const [path, language, canonical, headline, login] of [
+  ["", "en-US", "en", "Less guesswork.", "Client Login"],
+  ["en/", "en-US", "en", "Less guesswork.", "Client Login"],
+  ["pt/", "pt-BR", "pt", "Menos improviso.", "Já sou cliente"],
+]) {
+  const html = readFileSync(new URL(`../out/${path}index.html`, import.meta.url), "utf8");
+  assert.ok(html.includes(`<html lang="${language}"`));
+  assert.ok(html.includes(`rel="canonical" href="https://dacot.com.br/${canonical}/"`));
+  for (const [tag, route] of [["pt-BR", "pt/"], ["en-US", "en/"], ["x-default", ""]]) {
+    assert.ok(html.includes(`hrefLang="${tag}" href="https://dacot.com.br/${route}"`));
+  }
+  // Exclude hydration payloads when checking the rendered copy.
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  assert.ok(markup.includes(headline));
+  assert.ok(markup.includes(login));
+  assert.equal([...markup.matchAll(/href="https:\/\/hub\.dacot\.com\.br"/g)].length, 2);
+  if (language === "en-US") {
+    assert.doesNotMatch(markup, /Menos improviso|Já sou cliente|Agendar|Falar com|Carregando|Selecione os módulos/);
+  }
+  assert.ok(existsSync(new URL("../out/icon.png", import.meta.url)));
+}
+
+console.log("i18n: browser preferences, saved overrides, exported languages, SEO and Hub links passed");

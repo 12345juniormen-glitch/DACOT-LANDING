@@ -1,10 +1,12 @@
 "use client";
 
+import { messages, type Locale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { ContactTrigger } from "@/components/contact-modal";
 import { cn } from "@/lib/utils";
 
-export function MobileCta() {
+export function MobileCta({ locale }: { locale: Locale }) {
+  const t = messages[locale];
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -37,11 +39,11 @@ export function MobileCta() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-faint">
-            Demo · 30 minutos
+            {t.demoDuration}
           </p>
-          <p className="mt-1 text-[11.5px] text-muted">Com os seus números</p>
+          <p className="mt-1 text-[11.5px] text-muted">{t.yourNumbers}</p>
         </div>
-        <ContactTrigger primary className="!min-h-11 !px-4 !text-[10px]">Agendar</ContactTrigger>
+        <ContactTrigger primary className="!min-h-11 !px-4 !text-[10px]">{t.schedule}</ContactTrigger>
       </div>
     </div>
   );
