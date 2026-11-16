@@ -32,4 +32,17 @@ for (const [path, language, canonical, headline, login] of [
   assert.ok(existsSync(new URL("../out/icon.png", import.meta.url)));
 }
 
-console.log("i18n: browser preferences, saved overrides, exported languages, SEO and Hub links passed");
+const sitemap = readFileSync(new URL("../out/sitemap.xml", import.meta.url), "utf8");
+assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+assert.deepEqual(
+  [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url),
+  ["https://dacot.com.br/pt/", "https://dacot.com.br/en/"],
+  "sitemap must list only existing canonical locale routes",
+);
+assert.doesNotMatch(sitemap, /<html|<!DOCTYPE html>/i, "sitemap must be XML, not the HTML app shell");
+
+const robots = readFileSync(new URL("../out/robots.txt", import.meta.url), "utf8");
+assert.match(robots, /^User-Agent: \*\s+Allow: \/\s+Sitemap: https:\/\/dacot\.com\.br\/sitemap\.xml\s*$/);
+
+console.log("i18n/SEO: localized routes, canonicals, hreflang, sitemap XML, robots and Hub links passed");
