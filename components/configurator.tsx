@@ -1,38 +1,46 @@
 "use client";
 
 import { messages, type Locale } from "@/lib/i18n";
-import { useState } from "react";
 import { SectionLabel } from "@/components/section-label";
 import { cn } from "@/lib/utils";
 
 import type { ModuleId } from "@/lib/contact-mailto";
 import { ContactTrigger, ContactArrow } from "@/components/contact-modal";
+import { SubmoduleDisclosure } from "@/components/submodule-disclosure";
+import { getLocalizedSubmodules } from "@/lib/i18n/submodules";
+import { useSubmoduleSelection } from "@/components/submodule-selection";
 
 export function Configurator({ locale }: { locale: Locale }) {
   const t = messages[locale];
+  const submoduleSelection = useSubmoduleSelection();
+  const submodules = getLocalizedSubmodules(locale);
   const modules: {
     id: ModuleId;
     index: string;
     name: string;
     short: string;
+    submodules: ReturnType<typeof getLocalizedSubmodules>[ModuleId];
   }[] = [
     {
       id: "pedidos",
       index: "01",
       name: t.orders,
       short: t.ordersShort,
+      submodules: submodules.pedidos,
     },
     {
       id: "estoque",
       index: "02",
       name: t.inventory,
       short: t.inventoryCopy,
+      submodules: submodules.estoque,
     },
     {
       id: "analise",
       index: "03",
       name: t.analytics,
       short: t.analyticsShort,
+      submodules: submodules.analise,
     },
   ];
 
@@ -46,22 +54,13 @@ export function Configurator({ locale }: { locale: Locale }) {
     "estoque,analise": t.configInventoryAnalytics,
     "pedidos,estoque,analise": t.configAll,
   };
-  const [selected, setSelected] = useState<Record<ModuleId, boolean>>({
-    pedidos: true,
-    estoque: false,
-    analise: false,
-  });
+  const selected = submoduleSelection.activeModules;
 
   const activeIds = modules.filter((module) => selected[module.id]).map((module) => module.id);
 
   const count = activeIds.length;
   const message =
     count === 0 ? summaries.none : summaries[activeIds.join(",")] ?? summaries.none;
-  const coverage = Math.round((count / modules.length) * 100);
-
-  const toggle = (id: ModuleId) => {
-    setSelected((current) => ({ ...current, [id]: !current[id] }));
-  };
 
   return (
     <section
@@ -100,13 +99,10 @@ export function Configurator({ locale }: { locale: Locale }) {
               {modules.map((module) => {
                 const isActive = selected[module.id];
                 return (
-                  <button
+                  <div
                     key={module.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => toggle(module.id)}
                     className={cn(
-                      "group relative flex w-full items-start gap-5 border p-5 text-left transition-all duration-300 md:p-6",
+                      "group relative w-full border transition-all duration-300",
                       isActive
                         ? "border-copper/45 bg-surface"
                         : "border-line bg-ink/40 hover:border-line-strong hover:bg-surface/50",
@@ -120,51 +116,68 @@ export function Configurator({ locale }: { locale: Locale }) {
                       )}
                     />
 
-                    <span
-                      className={cn(
-                        "mt-1 flex size-5 shrink-0 items-center justify-center border transition-colors",
-                        isActive
-                          ? "border-copper bg-copper"
-                          : "border-line-strong group-hover:border-faint",
-                      )}
+                    <button
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => submoduleSelection.toggleModule(module.id)}
+                      className="flex w-full items-start gap-5 p-5 text-left md:p-6"
                     >
-                      <svg
-                        viewBox="0 0 12 12"
+                      <span
                         className={cn(
-                          "size-2.5 text-ink transition-opacity",
-                          isActive ? "opacity-100" : "opacity-0",
+                          "mt-1 flex size-5 shrink-0 items-center justify-center border transition-colors",
+                          isActive
+                            ? "border-copper bg-copper"
+                            : "border-line-strong group-hover:border-faint",
                         )}
-                        fill="none"
-                        aria-hidden="true"
                       >
-                        <path d="M2 6.2 4.6 8.8 10 3.4" stroke="currentColor" strokeWidth="1.6" />
-                      </svg>
-                    </span>
-
-                    <span className="flex-1">
-                      <span className="flex items-baseline justify-between gap-4">
-                        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
-                          {t.module} {module.index}
-                        </span>
-                        <span
+                        <svg
+                          viewBox="0 0 12 12"
                           className={cn(
-                            "font-mono text-[9px] uppercase tracking-[0.14em] transition-colors",
-                            isActive ? "text-copper" : "text-faint/70",
+                            "size-2.5 text-ink transition-opacity",
+                            isActive ? "opacity-100" : "opacity-0",
                           )}
+                          fill="none"
+                          aria-hidden="true"
                         >
-                          {isActive ? t.included : t.include}
+                          <path d="M2 6.2 4.6 8.8 10 3.4" stroke="currentColor" strokeWidth="1.6" />
+                        </svg>
+                      </span>
+
+                      <span className="flex-1">
+                        <span className="flex items-baseline justify-between gap-4">
+                          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
+                            {t.module} {module.index}
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono text-[9px] uppercase tracking-[0.14em] transition-colors",
+                              isActive ? "text-copper" : "text-faint/70",
+                            )}
+                          >
+                            {isActive ? t.included : t.include}
+                          </span>
+                        </span>
+
+                        <span className="mt-3 block font-display text-[clamp(1.3rem,2.1vw,1.7rem)] font-medium leading-tight tracking-[-0.025em] text-fg">
+                          {module.name}
+                        </span>
+
+                        <span className="mt-2 block max-w-[42ch] text-[13.5px] leading-relaxed text-muted">
+                          {module.short}
                         </span>
                       </span>
-
-                      <span className="mt-3 block font-display text-[clamp(1.3rem,2.1vw,1.7rem)] font-medium leading-tight tracking-[-0.025em] text-fg">
-                        {module.name}
-                      </span>
-
-                      <span className="mt-2 block max-w-[42ch] text-[13.5px] leading-relaxed text-muted">
-                        {module.short}
-                      </span>
-                    </span>
-                  </button>
+                    </button>
+                    <div className="pb-4 pl-14 pr-5 md:pb-5 md:pl-[4.75rem] md:pr-6">
+                      <SubmoduleDisclosure
+                        id={`config-module-${module.index}`}
+                        label={t.submodules}
+                        submodules={module.submodules}
+                        moduleId={module.id}
+                        selectable
+                        className="mt-0"
+                      />
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -189,62 +202,59 @@ export function Configurator({ locale }: { locale: Locale }) {
                   <ul className="space-y-0">
                     {modules.map((module) => {
                       const isActive = selected[module.id];
+                      const selectedSubmoduleCount = submoduleSelection.selected[module.id].length;
+                      const submoduleProgress = Math.round(
+                        (selectedSubmoduleCount / module.submodules.length) * 100,
+                      );
                       return (
                         <li
                           key={module.id}
-                          className="flex items-center justify-between gap-3 border-b border-line/70 py-3 first:pt-0"
+                          className="border-b border-line/70 py-3 first:pt-0"
                         >
-                          <span className="flex items-center gap-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="flex items-center gap-3">
+                              <span
+                                className={cn(
+                                  "size-1.5 transition-colors",
+                                  isActive ? "bg-copper" : "bg-line-strong",
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span
+                                className={cn(
+                                  "text-[13px] transition-colors",
+                                  isActive ? "text-fg" : "text-faint/70",
+                                )}
+                              >
+                                {module.name}
+                              </span>
+                            </span>
                             <span
                               className={cn(
-                                "size-1.5 transition-colors",
-                                isActive ? "bg-copper" : "bg-line-strong",
-                              )}
-                              aria-hidden="true"
-                            />
-                            <span
-                              className={cn(
-                                "text-[13px] transition-colors",
-                                isActive ? "text-fg" : "text-faint/70",
+                                "font-mono text-[8px] uppercase tracking-[0.12em]",
+                                isActive ? "text-copper/90" : "text-faint/50",
                               )}
                             >
-                              {module.name}
+                              {isActive ? "on" : "off"}
                             </span>
-                          </span>
-                          <span
-                            className={cn(
-                              "font-mono text-[8px] uppercase tracking-[0.12em]",
-                              isActive ? "text-copper/90" : "text-faint/50",
-                            )}
+                          </div>
+                          <div
+                            className="mt-2.5 h-[3px] overflow-hidden bg-line"
+                            role="progressbar"
+                            aria-label={`${module.name} — ${t.selectedSubmodules}`}
+                            aria-valuemin={0}
+                            aria-valuemax={module.submodules.length}
+                            aria-valuenow={selectedSubmoduleCount}
                           >
-                            {isActive ? "on" : "off"}
-                          </span>
+                            <span
+                              className="block h-full bg-copper/75 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                              style={{ width: `${submoduleProgress}%` }}
+                            />
+                          </div>
                         </li>
                       );
                     })}
                   </ul>
-
-                  <div className="mt-6">
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
-                        {t.selectedModules}
-                      </span>
-                      <span className="font-mono text-[10px] text-fg/80">
-                        {coverage}%
-                      </span>
-                    </div>
-                    <div className="mt-2.5 grid grid-cols-3 gap-1" aria-hidden="true">
-                      {modules.map((module) => (
-                        <span
-                          key={module.id}
-                          className={cn(
-                            "h-[3px] transition-colors duration-500",
-                            selected[module.id] ? "bg-copper" : "bg-line",
-                          )}
-                        />
-                      ))}
-                    </div>
-                  </div>
 
                   <p
                     aria-live="polite"

@@ -32,6 +32,48 @@ for (const [path, language, canonical, headline, login] of [
   assert.ok(existsSync(new URL("../out/icon.png", import.meta.url)));
 }
 
+const submoduleExpectations = {
+  pt: [
+    ["Antifrágil", "Prevenção de riscos."],
+    ["Caixa-Preta", "Investigação de falhas."],
+    ["Dono Ausente", "Autonomia operacional."],
+    ["Teste de Estresse", "Simulação de cenários."],
+    ["Guardião de Margem", "Proteção do lucro."],
+    ["Escassez Inteligente", "Aproveitamento de insumos."],
+    ["Fornecedores &amp; Cotações", "Extensão comercial."],
+    ["Compras Inteligentes", "Sugestões de reposição."],
+    ["Plano B", "Contingência operacional."],
+    ["Organização Inteligente da Cozinha", "Organização do preparo."],
+  ],
+  en: [
+    ["Antifragile", "Risk prevention."],
+    ["Black Box", "Failure investigation."],
+    ["Absent Owner", "Operational autonomy."],
+    ["Stress Test", "Scenario simulation."],
+    ["Margin Guardian", "Profit protection."],
+    ["Smart Scarcity", "Ingredient utilization."],
+    ["Suppliers &amp; Quotes", "Commercial extension."],
+    ["Smart Purchasing", "Replenishment suggestions."],
+    ["Plan B", "Operational contingency."],
+    ["Smart Kitchen Organization", "Prep organization."],
+  ],
+} as const;
+
+for (const locale of ["pt", "en"] as const) {
+  const html = readFileSync(new URL(`../out/${locale}/index.html`, import.meta.url), "utf8");
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  assert.equal((markup.match(/aria-expanded="false" aria-controls="module-0[1-3]-submodules"/g) ?? []).length, 3);
+  assert.equal((markup.match(/aria-controls="module-0[1-3]-submodules"/g) ?? []).length, 3);
+  assert.equal((markup.match(/aria-expanded="false" aria-controls="config-module-0[1-3]-submodules"/g) ?? []).length, 3);
+  assert.equal((markup.match(/aria-controls="config-module-0[1-3]-submodules"/g) ?? []).length, 3);
+  assert.equal((markup.match(/aria-hidden="true" inert=""/g) ?? []).length, 6);
+  assert.ok(markup.includes(locale === "pt" ? "Submódulos" : "Submodules"));
+  for (const [name, description] of submoduleExpectations[locale]) {
+    assert.ok(markup.includes(name), `${locale} HTML must include ${name}`);
+    assert.ok(markup.includes(description), `${locale} HTML must include ${description}`);
+  }
+}
+
 const sitemap = readFileSync(new URL("../out/sitemap.xml", import.meta.url), "utf8");
 assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
 assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);

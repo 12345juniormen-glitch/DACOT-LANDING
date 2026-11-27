@@ -4,24 +4,24 @@ import { ContactTrigger } from "@/components/contact-modal";
 import Link from "next/link";
 import { BrandMark, Wordmark } from "@/components/brand";
 
-export function SiteFooter({ locale }: { locale: Locale }) {
+export function SiteFooter({ locale, homeHref = "" }: { locale: Locale; homeHref?: string }) {
   const t = messages[locale];
   const columns = [
     {
       title: t.platform,
       links: [
-        [t.platform, "#plataforma"],
-        [t.modules, "#modulos"],
-        [t.configure, "#montar"],
-        [t.how, "#como-funciona"],
+        [t.platform, `${homeHref}#plataforma`],
+        [t.modules, `${homeHref}#modulos`],
+        [t.configure, `${homeHref}#montar`],
+        [t.how, `${homeHref}#como-funciona`],
       ],
     },
     {
       title: t.modules,
       links: [
-        [t.orders, "#modulos"],
-        [t.inventory, "#modulos"],
-        [t.analytics, "#modulos"],
+        [t.orders, `${homeHref}#modulos`],
+        [t.inventory, `${homeHref}#modulos`],
+        [t.analytics, `${homeHref}#modulos`],
       ],
     },
   ];
@@ -30,7 +30,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className="mx-auto max-w-[1440px] px-5 md:px-10">
         <div className="grid gap-12 py-14 md:py-16 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Link prefetch={false} href="#topo" className="inline-flex items-center gap-3" aria-label={t.home}>
+            <Link prefetch={false} href={`${homeHref}#topo`} className="inline-flex items-center gap-3" aria-label={t.home}>
               <BrandMark className="text-fg" />
               <Wordmark />
             </Link>
@@ -100,7 +100,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             {t.builtFor}
           </p>
           <Link prefetch={false}
-            href="#topo"
+            href={`${homeHref}#topo`}
             className="group inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-fg"
           >
             {t.backTop}

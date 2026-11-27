@@ -12,6 +12,7 @@ import { Modules } from "@/components/modules";
 import { MotionRoot } from "@/components/motion-root";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SubmoduleSelectionProvider } from "@/components/submodule-selection";
 
 export function Landing({ locale }: { locale: Locale }) {
   const t = messages[locale];
@@ -32,6 +33,7 @@ export function Landing({ locale }: { locale: Locale }) {
 };
 
   return (
+    <SubmoduleSelectionProvider>
     <LandingPreloader locale={locale}>
     <ContactProvider locale={locale}>
     <div className="min-h-screen bg-ink pb-[72px] md:pb-0">
@@ -64,5 +66,6 @@ export function Landing({ locale }: { locale: Locale }) {
     </div>
     </ContactProvider>
     </LandingPreloader>
+    </SubmoduleSelectionProvider>
   );
 }

@@ -7,14 +7,18 @@ import { languageTag, messages, type Locale } from "@/lib/i18n";
 import { preferenceKey, preferredLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
-export function LanguageSelector({ locale }: { locale: Locale }) {
+export function LanguageSelector({ locale, pagePath = "", pagePaths }: { locale: Locale; pagePath?: string; pagePaths?: Partial<Record<Locale, string>> }) {
   const router = useRouter();
+  const localizedPath = (target: Locale) => {
+    const targetPath = pagePaths?.[target] ?? pagePath;
+    return `/${target}/${targetPath ? `${targetPath}/` : ""}`;
+  };
   return (
     <nav aria-label={messages[locale].language} className="flex shrink-0 items-center font-mono text-[10px]">
       {(["pt", "en"] as const).map((option) => (
         <Link
           key={option}
-          href={`/${option}/`}
+          href={localizedPath(option)}
           prefetch={false}
           hrefLang={languageTag[option]}
           lang={languageTag[option]}
@@ -32,7 +36,7 @@ export function LanguageSelector({ locale }: { locale: Locale }) {
             const suffix = window.location.search + window.location.hash;
             if (!suffix) return;
             event.preventDefault();
-            router.push(`/${option}/${suffix}`);
+            router.push(`${localizedPath(option)}${suffix}`);
           }}
           className={cn(
             "inline-flex min-h-10 items-center px-1 last:border-l last:border-line sm:px-2",
