@@ -115,7 +115,7 @@ export function ContactProvider({ children, locale }: { children: React.ReactNod
         {message && <div className="mt-5 border-t border-[#26241F] pt-5" role="status">
           <p className="text-[13px] leading-relaxed">{copied ? t.copied : t.copyMessage}</p>
           {!copied && <textarea aria-label={t.messageLabel} readOnly value={message} onFocus={(event) => event.target.select()} className="contact-input mt-3 h-40 w-full" />}
-          <a href="https://www.instagram.com/dacot.odn/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-3 border-b border-[#C37B45] text-sm text-[#DA9358]">{t.openInstagram} <span aria-hidden="true">↗</span></a>
+          <a href="https://www.instagram.com/dacot.oficial/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-3 border-b border-[#C37B45] text-sm text-[#DA9358]">{t.openInstagram} <span aria-hidden="true">↗</span></a>
         </div>}
       </div>
     </dialog>
