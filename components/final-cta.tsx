@@ -31,7 +31,7 @@ export function FinalCta({ locale }: { locale: Locale }) {
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
                 </svg>
-                <span className="text-[14px] tracking-[-0.01em]">@dacot.odn</span>
+                <span className="text-[14px] tracking-[-0.01em]">@dacot.oficial</span>
                 <ContactArrow />
               </SocialContactLink>
             </div>

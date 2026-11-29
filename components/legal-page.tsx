@@ -81,7 +81,7 @@ export function LegalPage({ locale, documentKey }: { locale: Locale; documentKey
 }
 
 function LegalParagraph({ text }: { text: string }) {
-  const parts = text.split(/(https:\/\/www\.instagram\.com\/dacot\.odn\/)/g);
+  const parts = text.split(/(https:\/\/www\.instagram\.com\/dacot\.oficial\/)/g);
   return <p>{parts.map((part, index) => part.startsWith("https://")
     ? <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-fg underline decoration-line underline-offset-4 hover:decoration-copper">{part}</a>
     : part)}</p>;

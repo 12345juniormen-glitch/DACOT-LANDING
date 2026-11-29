@@ -17,9 +17,10 @@ export function CtaGuide({ children }: { children: React.ReactNode }) {
     if (!mounted) return;
     const hero = anchor.current?.querySelector<HTMLElement>("[data-guide-hero]");
     const header = document.querySelector<HTMLElement>("[data-guide-header]");
+    const configurator = document.querySelector<HTMLElement>("#montar");
     const navbar = header?.closest("header");
     const layer = svg.current;
-    if (!hero || !header || !navbar || !layer) return;
+    if (!hero || !header || !configurator || !navbar || !layer) return;
 
     const pointerMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -91,7 +92,12 @@ export function CtaGuide({ children }: { children: React.ReactNode }) {
       // Distance to the rectangle, not its centre: fade before entering any edge.
       const distanceX = Math.max(end.left - destination.x, 0, destination.x - end.right);
       const distanceY = Math.max(end.top - destination.y, 0, destination.y - end.bottom);
-      const distance = Math.hypot(distanceX, distanceY);
+      const headerDistance = Math.hypot(distanceX, distanceY);
+      const config = configurator!.getBoundingClientRect();
+      const configDistanceX = Math.max(config.left - destination.x, 0, destination.x - config.right);
+      const configDistanceY = Math.max(config.top - destination.y, 0, destination.y - config.bottom);
+      const configuratorDistance = Math.hypot(configDistanceX, configDistanceY);
+      const distance = Math.min(headerDistance, configuratorDistance);
       const proximity = Math.min(1, Math.max(0, (distance - 36) / (180 - 36)));
       // Smoothstep avoids a hard change at either end of the approach range.
       proximityHidden = proximity === 0;
