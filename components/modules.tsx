@@ -11,28 +11,24 @@ export function Modules({ locale }: { locale: Locale }) {
   const modules: {
     index: string;
     title: string;
-    tag: string;
     problem: string;
     submodules: ReturnType<typeof getLocalizedSubmodules>[ModuleId];
   }[] = [
     {
       index: "01",
       title: t.orders,
-      tag: t.operations,
       problem: t.ordersCopy,
       submodules: submodules.pedidos,
     },
     {
       index: "02",
       title: t.inventory,
-      tag: t.supplies,
       problem: t.inventoryCopy,
       submodules: submodules.estoque,
     },
     {
       index: "03",
       title: t.analytics,
-      tag: t.decisions,
       problem: t.analyticsCopy,
       submodules: submodules.analise,
     },
@@ -71,50 +67,35 @@ export function Modules({ locale }: { locale: Locale }) {
                 className="absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-copper/80 transition-transform duration-700 group-hover:scale-y-100"
               />
 
-              <SubmoduleDisclosure
-                id={`module-${module.index}`}
-                label={t.submodules}
-                submodules={module.submodules}
-                className="mt-0"
-                buttonClassName="block w-full p-0 font-sans normal-case tracking-normal text-fg hover:text-fg"
-                showChevron={false}
-                triggerContent={
-                  <div className="grid w-full gap-8 py-10 text-left md:py-14 lg:grid-cols-12 lg:gap-10">
-                    <div className="lg:col-span-5">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-[10px] tracking-[0.18em] text-copper">
-                          {module.index}
-                        </span>
-                        <span className="h-px w-6 bg-line-strong" aria-hidden="true" />
-                        <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-faint">
-                          {module.tag}
-                        </span>
-                      </div>
+              <div className="grid gap-6 py-8 md:py-10 lg:grid-cols-12 lg:gap-10">
+                <div className="lg:col-span-5">
+                  <h3 className="max-w-[18ch] font-display text-[clamp(1.65rem,2.8vw,2.3rem)] font-medium leading-[1.05] tracking-[-0.035em] text-fg">
+                    {module.title}
+                  </h3>
+                </div>
 
-                      <h3 className="mt-5 max-w-[14ch] font-display text-[clamp(1.65rem,2.8vw,2.3rem)] font-medium leading-[1.05] tracking-[-0.035em] text-fg">
-                        {module.title}
-                      </h3>
-                    </div>
-
-                    <div className="lg:col-span-7 lg:pt-1">
-                      <p className="max-w-[38ch] text-[15px] leading-[1.6] text-muted">
-                        {module.problem}
-                      </p>
-                      <div className="mt-7 flex min-h-11 items-center justify-between gap-4 border-t border-line py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-                        <span>{t.submodules}</span>
-                        <svg
-                          viewBox="0 0 16 16"
-                          className="size-3.5 shrink-0 text-copper transition-transform duration-300 ease-out motion-reduce:transition-none group-aria-expanded:rotate-180"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.3" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                }
-              />
+                <div className="lg:col-span-7 lg:pt-1">
+                  <p className="max-w-[42ch] text-[16px] leading-[1.65] text-muted">
+                    {module.problem}
+                  </p>
+                  <SubmoduleDisclosure
+                    id={`module-${module.index}`}
+                    label={t.viewSubmodules}
+                    submodules={module.submodules}
+                    variant="module"
+                    className="mt-6 border-0"
+                    buttonClassName="min-h-12 border border-line bg-surface/20 px-4 py-3 font-sans text-[13px] font-medium normal-case tracking-normal text-fg hover:border-copper/45 hover:bg-surface/45 hover:text-fg aria-expanded:border-copper/40 aria-expanded:bg-surface/40"
+                    triggerContent={
+                      <>
+                        <span>{t.viewSubmodules}</span>
+                        <span className="ml-auto mr-2 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-muted group-hover:text-copper-soft group-aria-expanded:text-copper-soft">
+                          {t.submoduleCount.replace("{count}", String(module.submodules.length))}
+                        </span>
+                      </>
+                    }
+                  />
+                </div>
+              </div>
             </article>
           ))}
         </div>

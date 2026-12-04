@@ -265,7 +265,7 @@ export function Configurator({ locale }: { locale: Locale }) {
                 </div>
 
                 <div className="border-t border-line px-5 py-5">
-                  <ContactTrigger primary interest={activeIds.length === 1 && activeIds[0] !== "analise" ? activeIds[0] : "dacot"} className="w-full !text-[10.5px]">
+                  <ContactTrigger primary className="w-full !text-[10.5px]">
                     {t.useConfig}<ContactArrow />
                   </ContactTrigger>
                   <p className="mt-3 text-center font-mono text-[8.5px] uppercase tracking-[0.12em] text-faint/80">

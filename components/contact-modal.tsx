@@ -1,12 +1,14 @@
 "use client";
 
 import { messages, type Locale } from "@/lib/i18n";
+import { getLocalizedSubmodules } from "@/lib/i18n/submodules";
+import { useSubmoduleSelection } from "@/components/submodule-selection";
+import type { ModuleId } from "@/lib/contact-mailto";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type Interest = "pedidos" | "estoque" | "dacot";
-const ContactContext = createContext<(interest?: Interest) => void>(() => {});
+const ContactContext = createContext<() => void>(() => {});
 
 export function ContactArrow() {
   return (
@@ -17,19 +19,20 @@ export function ContactArrow() {
   );
 }
 
-export function ContactTrigger({ children, className, primary = false, interest, onClick, ...props }: Omit<React.ComponentProps<"button">, "onClick"> & { primary?: boolean; interest?: Interest; onClick?: () => void }) {
+export function ContactTrigger({ children, className, primary = false, onClick, ...props }: Omit<React.ComponentProps<"button">, "onClick"> & { primary?: boolean; onClick?: () => void }) {
   const open = useContext(ContactContext);
-  return <button {...props} type="button" data-contact-trigger aria-haspopup="dialog" onClick={() => { onClick?.(); open(interest); }} className={cn(primary && "contact-primary", className)}>{children}</button>;
+  return <button {...props} type="button" data-contact-trigger aria-haspopup="dialog" onClick={() => { onClick?.(); open(); }} className={cn(primary && "contact-primary", className)}>{children}</button>;
 }
 
 export function ContactProvider({ children, locale }: { children: React.ReactNode; locale: Locale }) {
   const t = messages[locale];
+  const submoduleSelection = useSubmoduleSelection();
+  const localizedSubmodules = getLocalizedSubmodules(locale);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
-  const [interest, setInterest] = useState<Interest>("dacot");
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
   const phone = process.env.NEXT_PUBLIC_DACOT_WHATSAPP?.replace(/\D/g, "");
@@ -62,8 +65,30 @@ export function ContactProvider({ children, locale }: { children: React.ReactNod
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const labels = { pedidos: t.orders, estoque: t.inventory, dacot: t.learn };
-    const text = [t.greeting, `${t.name}: ${data.get("nome")}`, `${t.business}: ${data.get("empresa")}`, `WhatsApp: ${data.get("whatsapp")}`, `${t.city}: ${data.get("cidade")}`, `${t.interest}: ${labels[interest]}`].join("\n");
+    const modules: { id: ModuleId; label: string }[] = [
+      { id: "pedidos", label: t.orders },
+      { id: "estoque", label: t.inventory },
+      { id: "analise", label: t.analytics },
+    ];
+    const selectedModules = modules.filter(({ id }) => submoduleSelection.activeModules[id]);
+    const selectedSubmodules = modules.flatMap(({ id, label }) =>
+      submoduleSelection.selected[id].flatMap((submoduleId) => {
+        const submodule = localizedSubmodules[id].find((item) => item.id === submoduleId);
+        return submodule ? [`• ${label}: ${submodule.name}`] : [];
+      }),
+    );
+    const text = [
+      t.greeting,
+      "",
+      `${t.name}: ${data.get("nome")}`,
+      `${t.business}: ${data.get("empresa")}`,
+      `WhatsApp: ${data.get("whatsapp")}`,
+      `${t.city}: ${data.get("cidade")}`,
+      "",
+      `${t.modulesSelected}: ${selectedModules.length ? selectedModules.map(({ label }) => label).join(", ") : t.noneSelected}`,
+      `${t.selectedSubmodules}:`,
+      selectedSubmodules.length ? selectedSubmodules.join("\n") : t.noneSelected,
+    ].join("\n");
     if (phone && phone.length >= 10 && phone.length <= 15) {
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
       return;
@@ -73,9 +98,9 @@ export function ContactProvider({ children, locale }: { children: React.ReactNod
     catch { setCopied(false); }
   }
 
-  return <ContactContext.Provider value={(value = "dacot") => {
+  return <ContactContext.Provider value={() => {
     opener.current = document.activeElement as HTMLElement;
-    setInterest(value); setMessage(""); setCopied(false); setClosing(false); setOpen(true);
+    setMessage(""); setCopied(false); setClosing(false); setOpen(true);
   }}>
     {children}
     <dialog ref={dialog} aria-labelledby="contact-title" aria-describedby="contact-description" className="dacot-contact" data-closing={closing}
@@ -103,12 +128,6 @@ export function ContactProvider({ children, locale }: { children: React.ReactNod
             <ContactField requiredMessage={t.required} name="whatsapp" label="WhatsApp" type="tel" autoComplete="tel" />
             <ContactField requiredMessage={t.required} name="cidade" label={t.city} autoComplete="address-level2" />
           </div>
-          <label className="grid gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#a1968a]">
-            {t.interest} <span className="sr-only">{t.optional}</span>
-            <select name="interesse" value={interest} onChange={(event) => setInterest(event.target.value as Interest)} className="contact-input font-sans normal-case tracking-normal">
-              <option value="dacot">{t.learn}</option><option value="pedidos">{t.orders}</option><option value="estoque">{t.inventory}</option>
-            </select>
-          </label>
           <button type="submit" className="contact-primary mt-1 w-full">{t.send}<ContactArrow /></button>
           <p className="text-[12px] leading-relaxed text-[#a1968a]">{phone ? t.waHelp : t.igHelp}</p>
         </form>

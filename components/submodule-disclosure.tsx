@@ -18,6 +18,7 @@ export function SubmoduleDisclosure({
   showChevron = true,
   moduleId,
   selectable = false,
+  variant = "standard",
 }: {
   id: string;
   label: string;
@@ -28,6 +29,7 @@ export function SubmoduleDisclosure({
   showChevron?: boolean;
   moduleId?: ModuleId;
   selectable?: boolean;
+  variant?: "standard" | "module";
 }) {
   const [expanded, setExpanded] = useState(false);
   const selection = useSubmoduleSelection();
@@ -67,7 +69,13 @@ export function SubmoduleDisclosure({
         <div className="min-h-0 overflow-hidden">
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {submodules.map((submodule) => (
-              <li key={submodule.name} className="border-t border-line px-2 py-3.5">
+              <li
+                key={submodule.name}
+                className={cn(
+                  "border-t border-line",
+                  variant === "module" ? "bg-surface/15 px-4 py-4" : "px-2 py-3.5",
+                )}
+              >
                 {selectable && moduleId ? (
                   <label className="group/item flex cursor-pointer items-start gap-3">
                     <input
@@ -96,10 +104,10 @@ export function SubmoduleDisclosure({
                   </label>
                 ) : (
                   <>
-                    <h4 className="font-display text-[13px] font-medium leading-snug text-fg">
+                    <h4 className={cn("font-display font-medium leading-snug text-fg", variant === "module" ? "text-[14px]" : "text-[13px]")}>
                       {submodule.name}
                     </h4>
-                    <p className="mt-1.5 text-[12px] leading-[1.55] text-muted">
+                    <p className={cn("mt-1.5 leading-[1.6] text-muted", variant === "module" ? "text-[13px]" : "text-[12px]")}>
                       {submodule.description}
                     </p>
                   </>

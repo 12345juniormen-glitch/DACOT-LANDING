@@ -20,7 +20,7 @@ export function Hero({ locale }: { locale: Locale }) {
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 md:mt-11">
             <CtaGuide>
-            <ContactTrigger data-guide-hero primary interest="pedidos" className="w-full justify-between sm:justify-center">
+            <ContactTrigger data-guide-hero primary className="w-full justify-between sm:justify-center">
               {t.book}
             </ContactTrigger>
             </CtaGuide>
